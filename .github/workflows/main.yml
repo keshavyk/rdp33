@@ -1,0 +1,28 @@
+@echo off
+echo ===============================
+echo Tailscale + RDP Setup (Win7)
+echo ===============================
+
+:: Enable RDP
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" ^
+/v fDenyTSConnections /t REG_DWORD /d 0 /f
+
+:: Allow RDP through firewall
+netsh advfirewall firewall set rule group="remote desktop" new enable=yes
+
+:: Create users
+net user runner StrongAdmin@123 /add
+net localgroup administrators runner /add
+
+net user rdp RdpUser@123 /add
+net localgroup "Remote Desktop Users" rdp /add
+
+:: Show RDP status
+sc query TermService
+
+echo ===============================
+echo Users created:
+echo runner  (Admin)
+echo rdp     (RDP only)
+echo ===============================
+
